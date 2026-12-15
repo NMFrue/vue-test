@@ -15,6 +15,11 @@ const router = createRouter({
       // Lazy Loading: die Seite wird erst beim Aufruf geladen
       component: () => import('@/views/CourseDetailView.vue'),
     },
+    {
+      path: '/kurse/:id/teilnehmer/hinzufuegen',
+      name: 'course-add-participant',
+      component: () => import('@/views/AddTeilnehmerView.vue'),
+    },
   ],
 })
  

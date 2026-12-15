@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useCourseStore } from '@/stores/courseStore'
 import TeilnehmerKachel from '@/components/TeilnehmerKachel.vue'
+import AddButton from '@/components/AddButton.vue'
  
 const route = useRoute()
 const store = useCourseStore()
@@ -32,6 +33,13 @@ const participants = computed(() => store.participantsOfCourse(courseId.value))
         </li>
       </ul>
       <p v-else>Für diesen Kurs gibt es noch keine Anmeldungen.</p>
+ 
+      <div class="actions">
+        <AddButton
+          :to="{ name: 'course-add-participant', params: { id: courseId } }"
+          label="Teilnehmer hinzufügen"
+        />
+      </div>
     </template>
  
     <p v-else>Kurs nicht gefunden.</p>
@@ -52,6 +60,10 @@ const participants = computed(() => store.participantsOfCourse(courseId.value))
 .meta {
   color: #777;
   font-size: 0.9rem;
+}
+ 
+.actions {
+  margin-top: 1.5rem;
 }
  
 .participants {

@@ -21,6 +21,30 @@ export const useCourseStore = defineStore('courses', () => {
     return participants.value.filter((p) => p.courseIds.includes(courseId))
   }
  
-  return { courses, participants, loadTestData, courseById, participantsOfCourse }
+  function participantsNotInCourse(courseId: number): Participant[] {
+    return participants.value.filter((p) => !p.courseIds.includes(courseId))
+  }
+ 
+  // Gibt false zurück, wenn nichts hinzugefügt wurde (unbekannt, schon angemeldet, Kurs voll)
+  function addParticipantToCourse(participantId: number, courseId: number): boolean {
+    const participant = participants.value.find((p) => p.id === participantId)
+    const course = courseById(courseId)
+    if (!participant || !course) return false
+    if (participant.courseIds.includes(courseId)) return false
+    if (participantsOfCourse(courseId).length >= course.maxParticipants) return false
+ 
+    participant.courseIds.push(courseId)
+    return true
+  }
+ 
+  return {
+    courses,
+    participants,
+    loadTestData,
+    courseById,
+    participantsOfCourse,
+    participantsNotInCourse,
+    addParticipantToCourse,
+  }
 })
  
