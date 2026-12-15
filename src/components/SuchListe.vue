@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
  
 const props = withDefaults(
   defineProps<{
@@ -8,10 +8,12 @@ const props = withDefaults(
     searchText: (item: T) => string // Text, in dem gesucht wird
     placeholder?: string
     emptyText?: string
+    debounceMs?: number // Wartezeit nach der letzten Eingabe in Millisekunden
   }>(),
   {
     placeholder: 'Suchen …',
     emptyText: 'Keine Treffer.',
+    debounceMs: 1000,
   },
 )
  
@@ -19,10 +21,23 @@ defineSlots<{
   item(props: { item: T }): unknown
 }>()
  
+// query: aktueller Inhalt des Eingabefelds (sofort)
+// debouncedQuery: der Wert, nach dem tatsächlich gefiltert wird (verzögert)
 const query = ref('')
+const debouncedQuery = ref('')
+let timer: ReturnType<typeof setTimeout> | undefined
+ 
+watch(query, (value) => {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    debouncedQuery.value = value
+  }, props.debounceMs)
+})
+ 
+onBeforeUnmount(() => clearTimeout(timer))
  
 const filteredItems = computed(() => {
-  const q = query.value.trim().toLowerCase()
+  const q = debouncedQuery.value.trim().toLowerCase()
   if (!q) return props.items
   return props.items.filter((item) => props.searchText(item).toLowerCase().includes(q))
 })
